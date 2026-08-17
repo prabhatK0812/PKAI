@@ -28,7 +28,7 @@ const App = () => {
 
 
   return (
-    <div>
+    <div className='min-h-screen bg-white text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100'>
 
       {/* adding toaster tag : */}
       <Toaster/>

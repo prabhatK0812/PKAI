@@ -88,9 +88,9 @@
 import React, { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom' // Outlet = nested routes display, useNavigate = page navigation
 import { assets } from '../assets/assets' // apne assets se logo/image import
-import { Menu, X } from 'lucide-react' // menu & close icon for sidebar
+import { Menu, Moon, Sun, X } from 'lucide-react' // menu & close icon for sidebar
 import Sidebar from '../components/Sidebar' // Sidebar component import
-
+import { useTheme } from '../context/ThemeContext'
 
 // Clerk imports for authentication
 import { useUser } from '@clerk/clerk-react'
@@ -112,6 +112,7 @@ const Layout = () => {
 
   // 🔹 get logged-in user from Clerk
   const { user, isLoaded } = useUser()
+  const { theme, toggleTheme } = useTheme()
 
   // 🔹 wait until user info is loaded
   if (!isLoaded) return null
@@ -119,28 +120,60 @@ const Layout = () => {
   // 🔹 conditional render: only logged-in users can see layout  
   return user ? (  
     //  parent div -> flex column for navbar + content
-    <div className='flex flex-col items-start justify-start h-screen'>
+    <div className='flex flex-col items-start justify-start h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100'>
 
       {/* #NAVBAR bar at top of page: */}
       <nav className='w-full px-8 min-h-14 flex items-center justify-between
-      border-b border-gray-200'> 
+      border-b border-gray-200 bg-white/80 dark:border-slate-800 dark:bg-slate-950/80'> 
+        
         {/* Logo -> click karne pe home page redirect */}
-        <img className='cursor-pointer w-32 sm:w-44' src={assets.logo} alt=""  onClick={()=> naviagte('/')}/>
+        {/* <img className='cursor-pointer w-32 sm:w-44' src={assets.logo} alt=""  onClick={()=> naviagte('/')}/> */}
         {/* if we will cilck on img it will naviagte to home page */}
 
-        {/* object: */}
-        {/* Sidebar toggle icons (small screen) */}
-        {
-          sidebar ? <X onClick={()=>setSidebar(false)} className='w-6 h-6 
-          text-gray-600 sm:hidden'/> // if the sidebar is true(for small screen) display cross icon to close the sidebar => isko click krne pr sidebar ht jyega(small screen k liye)
-          // agar sidebar open hai -> X icon show hoga
-          // click karne par sidebar close hoga          
-          : <Menu onClick={()=>setSidebar(true)} className='w-6 h-6 text-gray-600 sm:hidden'/> // this icon will be hidden in full screen => isko click krne pr sidebar aa jyega
-          
-          // agar sidebar close hai -> Menu icon show hoga
-          // click karne par sidebar open hoga
-          // NOTE: ye icons sirf small screen par dikhenge (sm:hidden)  => these icons will be hidden in full screen and dispayed on small screen only => dono icon pr onclick property lga di gyi h
-        }
+        {/* Brand text -> click karne pe home page redirect */}
+        <div
+          className='flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-2.5 py-1.5 shadow-sm ring-1 ring-gray-200 backdrop-blur dark:bg-slate-900/70 dark:ring-slate-700'
+          onClick={() => naviagte('/')}
+        >
+          {/* <div className='flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-[11px] font-bold text-white'>P</div>
+          <span className='text-sm font-semibold tracking-tight text-slate-800 dark:text-slate-100'>Prabhat.ai</span> */}
+            <div className='flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-500 to-cyan-400'>
+    <img
+      src="/artificial-intelligence.png"
+      alt='Prabhat.ai logo'
+      className='h-full w-full object-cover'
+    />
+  </div>
+
+  <span className='text-base font-semibold tracking-tight text-slate-800 dark:text-slate-100 sm:text-lg'>
+    Prabhat.ai
+  </span>
+        </div>
+
+
+        <div className='flex items-center gap-3'>
+          <button
+            onClick={toggleTheme}
+            className='flex items-center justify-center rounded-full border border-gray-300 bg-white/90 p-2 text-gray-700 shadow-sm transition hover:scale-105 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'
+            aria-label='Toggle theme'
+          >
+            {theme === 'dark' ? <Sun className='h-4 w-4' /> : <Moon className='h-4 w-4' />}
+          </button>
+
+          {/* object: */}
+          {/* Sidebar toggle icons (small screen) */}
+          {
+            sidebar ? <X onClick={()=>setSidebar(false)} className='w-6 h-6 
+            text-gray-600 sm:hidden dark:text-slate-300'/> // if the sidebar is true(for small screen) display cross icon to close the sidebar => isko click krne pr sidebar ht jyega(small screen k liye)
+            // agar sidebar open hai -> X icon show hoga
+            // click karne par sidebar close hoga          
+            : <Menu onClick={()=>setSidebar(true)} className='w-6 h-6 text-gray-600 sm:hidden dark:text-slate-300'/> // this icon will be hidden in full screen => isko click krne pr sidebar aa jyega
+            
+            // agar sidebar close hai -> Menu icon show hoga
+            // click karne par sidebar open hoga
+            // NOTE: ye icons sirf small screen par dikhenge (sm:hidden)  => these icons will be hidden in full screen and dispayed on small screen only => dono icon pr onclick property lga di gyi h
+          }
+        </div>
       </nav>
 
     
@@ -157,7 +190,7 @@ const Layout = () => {
         {/* OUTLET: */}
         {/* div for providing outlet : */}
         {/* Outlet section -> nested routes ka content yahan show hoga */}
-        <div className='flex-1 bg-[#F4F7FB]'>
+        <div className='flex-1 bg-[#F4F7FB] transition-colors duration-200 dark:bg-slate-950'>
           <Outlet/>
         {/* in this div different pages data(content) will come   */}
         {/* #outlet is in this div which will change according to pages and side bar div will remain fixed : */}

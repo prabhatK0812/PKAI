@@ -54,7 +54,12 @@ const WriteArticle = () => {
       setLoading(true) // Loading spinner show karenge
 
       // adding prompt =>  AI prompt construct kar rahe hai
-      const prompt = `Write an article about ${input} in ${selectedLength.text}`
+      let lengthInstruction = '';
+      if(selectedLength.length === 800) lengthInstruction = 'Write a comprehensive, detailed article';
+      else if(selectedLength.length === 1200) lengthInstruction = 'Write an extensive, in-depth article with multiple sections';
+      else lengthInstruction = 'Write a very detailed, lengthy article with thorough explanations';
+      
+      const prompt = `${lengthInstruction} about "${input}". Include an introduction, multiple detailed sections with subheadings, and a conclusion. Make it informative, well-structured, and engaging for readers.`
 
       // making api call & extracting data from api response =>  API call to backend AI endpoint
       // Prompt aur length bhej rahe
@@ -87,10 +92,10 @@ const WriteArticle = () => {
   return (
     // Main container: flex layout 2 columns + vertical scroll
     // main div => jo do columns m content ko dikhyega :
-    <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700'>
+    <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700 dark:text-slate-300'>
 
       {/* Left column: Form */}
-      <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200'>
+      <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200 dark:bg-slate-900 dark:border-slate-800'>
         {/* div for title & icon => Title aur icon*/}
         <div className='flex items-center gap-3'>
           {/* Decorative icon */}
@@ -104,7 +109,7 @@ const WriteArticle = () => {
         {/* input field: */}
         <input onChange={(e)=>setInput(e.target.value)} // Input state update
         value={input} type="text" className='w-full p-2 px-3 mt-2 outline-none text-sm
-        rounded-md border border-gray-300' placeholder='The future of artifical intelligence is...' required />
+        rounded-md border border-gray-300 bg-transparent text-slate-900 dark:text-slate-100 dark:border-slate-700' placeholder='The future of artifical intelligence is...' required />
         
 
 
@@ -116,8 +121,8 @@ const WriteArticle = () => {
         <div className='mt-3 flex gap-3 flex-wrap sm:max-w-9/11'>
           {articleLength.map((item,index)=>( // map m arrow fun k use krnge => individual item & index pass krenge as para
             <span onClick={()=>setSelectedLength(item)} // span tag m item.text & onclick property k use krenge jisme length fun k use hoga
-            className={`text-xs px-4 py-1 border rounded-full cursor-pointer ${selectedLength.text === item.text ? 'bg-blue-50 text-blue-700' : 
-           'text-gray-500 border-gray-300'}`} 
+            className={`text-xs px-4 py-1 border rounded-full cursor-pointer ${selectedLength.text === item.text ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300' : 
+           'text-gray-500 border-gray-300 dark:text-gray-400 dark:border-slate-700'}`} 
             key={index}>{item.text}</span>
           ))} 
         </div>
@@ -151,7 +156,7 @@ const WriteArticle = () => {
       {/* Right column: Generated article */}
 
       <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border
-      border-gray-200 min-h-96 max-h-[600px]'>
+      border-gray-200 min-h-96 dark:bg-slate-900 dark:border-slate-800'>
         {/* div for icon & title: */}
         {/* Header */}
         <div className='flex items-center gap-3'>
@@ -168,7 +173,7 @@ const WriteArticle = () => {
             // Jab content generate nahi hua
             // this div will be shown until the content is not generated :
             <div className='flex-1 flex justify-center items-center'>
-              <div className='text-sm flex flex-col items-center gap-5 text-gray-400'>
+              <div className='text-sm flex flex-col items-center gap-5 text-gray-400 dark:text-gray-500'>
                 <Edit className='w-9 h-9'/>
                 <p>Enter a topic and click "Generate article" to get started</p>
               </div>
@@ -177,7 +182,7 @@ const WriteArticle = () => {
         ) : (
           // Jab content available hai
           // this div will be shown when content is generated :
-          <div className='mt-3 h-full overflow-scroll text-sm text-slate-600'>
+          <div className='mt-3 flex-1 overflow-auto text-sm text-slate-600 dark:text-slate-300 scrollbar-thin scrollbar-thumb-blue-400 scrollbar-track-gray-100 dark:scrollbar-track-slate-800'>
             <div className='reset-tw'>
               {/* for formatting content in structure & disable tailwind classes : */}
               <Markdown>{content}</Markdown>

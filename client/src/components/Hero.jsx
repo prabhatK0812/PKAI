@@ -15,7 +15,7 @@ const Hero = () => {
     // - Background image add kiya gradientBackground.png se
     // - Content center me dikhane ke liye flex-col + justify-center use kiya
     <div className='px-4 sm:px-20 xl:px-32 relative inline-flex flex-col w-full 
-    justify-center bg-[url(/gradientBackground.png)] bg-cover bg-no-repeat min-h-screen'>
+    justify-center bg-[url(/gradientBackground.png)] bg-cover bg-no-repeat min-h-screen dark:bg-slate-950/90'>
       
       {/* Title + Description Section */}
       {/* // div for title and description  -> (in center of screen): */}
@@ -23,14 +23,18 @@ const Hero = () => {
         
         {/* Heading / Title */}
         <h1 className='text-3xl sm:text-5xl md:text-6xl 2xl:text-7xl
-        font-semibold mx-auto leading-[1.2]'>Create amazing content <br/> with 
-        
+        font-semibold mx-auto leading-[1.2]'>Unleash Your Creativity with <br/> Powerful
+        {/* Create amazing content <br/> with  : Previous */}
+
         {/* "AI tools" ko alag color (brand color) dene ke liye span use kiya */}
         {/* span is used to give different property to 'AI tools' */}
-        <span className='text-primary'>AI tools</span></h1>
+
+        <span className='text-primary'>AI tools</span></h1>  
+        {/* AI tools : previous */}
+
          {/* Description text niche */}
         <p className='mt-4 max-w-xs sm:max-w-lg 2xl:max-w-xl m-auto
-        max-sm:text-xs text-gray-600'>Transform your content creation with our suite of premium AI tools.
+        max-sm:text-xs text-gray-600 dark:text-gray-300'>Transform your content creation with our suite of premium AI tools.
         Write articles, generate images, and enhance your workflow.
         </p>
       </div>
@@ -55,12 +59,12 @@ const Hero = () => {
         */}       
         {/* #when we will click on this button it will open demo video */}
         <button className='bg-white px-10 py-3 rounded-lg border border-gray-300 hover:scale-102 active:scale-95 transition
-        cursor-pointer'>Watch demo</button>
+        cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100'>Watch demo</button>
       </div>
 
       {/* Trusted Users Section */}
       {/* div for users image : */}
-      <div className='flex items-center gap-4 mt-8 mx-auto text-gray-600'>
+      <div className='flex items-center gap-4 mt-8 mx-auto text-gray-600 dark:text-gray-300'>
        {/* user_group image (assets se import kiya) */}
        <img src={assets.user_group} alt="" className='h-8' /> Trusted by 10k+ people
 

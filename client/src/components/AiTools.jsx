@@ -24,9 +24,9 @@ const AiTools = () => {
       {/* div for title & description (in center): */}
       <div className='text-center'>
         {/* Title: */}
-        <h2 className='text-slate-700 text-[42px] font-semibold'>Powerful AI Tools</h2>
+        <h2 className='text-slate-700 text-[42px] font-semibold dark:text-slate-100'>Powerful AI Tools</h2>
         {/* Description: */}
-        <p className='text-gray-500 max-w-lg mx-auto'>Everything you need to create, enhance, and optimise your content with
+        <p className='text-gray-500 max-w-lg mx-auto dark:text-gray-400'>Everything you need to create, enhance, and optimise your content with
         cutting-edge AI technology.</p>
       </div>
 
@@ -42,7 +42,7 @@ const AiTools = () => {
           // Individual tool container div
           <div key={index} className='p-8 m-4 max-w-xs rounded-lg bg-[#FDFDFE]
           shadow-lg border border-gray-100 hover:-translate-y-1 transition-all
-          duration-300 cursor-pointer' onClick={()=> user && navigate(tool.path)}>
+          duration-300 cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:shadow-slate-950/30 dark:text-slate-100' onClick={()=> user && navigate(tool.path)}>
             
             {/* Tool icon */}
             {/* for displaying icon of tool : */}
@@ -52,9 +52,9 @@ const AiTools = () => {
 
             {/* for tool name & description : */}
             {/* Tool title */}
-            <h3 className='mt-6 mb-3 text-lg font-semibold'>{tool.title}</h3>
+            <h3 className='mt-6 mb-3 text-lg font-semibold dark:text-slate-100'>{tool.title}</h3>
             {/* Tool description */}
-            <p className='text-gray-400 text-sm max-w-[95%]'>{tool.description}</p>
+            <p className='text-gray-400 text-sm max-w-[95%] dark:text-gray-400'>{tool.description}</p>
           </div>
 
           // #In tool-div when the user is loggged in then only it will naviagte the user to other page -> when tool div is clicked (for onclick property). #only logged in user can naviagte to the path(of tool)

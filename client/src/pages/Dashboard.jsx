@@ -79,9 +79,9 @@ const Dashboard = () => {
       <div className='flex justify-start gap-4 flex-wrap'>
 
         {/* Total Creation Card (div) : */}
-        <div className='flex justify-between items-center w-72 p-4 px-6 bg-white rounded-xl border border-gray-200'>
+        <div className='flex justify-between items-center w-72 p-4 px-6 bg-white rounded-xl border border-gray-200 dark:bg-slate-900 dark:border-slate-800'>
           {/* div for total creations => Left side: Text */}
-          <div className='text-slate-600'>
+          <div className='text-slate-600 dark:text-slate-300'>
             <p className='text-sm'>Total Creations</p>
             {/* for no of creation: */}
             <h2 className='text-xl font-semibold'>{creations.length}</h2>
@@ -95,9 +95,9 @@ const Dashboard = () => {
         </div>
 
         {/* Active Plan Card (div) : */}
-        <div className='flex justify-between items-center w-72 p-4 px-6 bg-white rounded-xl border border-gray-200'>
+        <div className='flex justify-between items-center w-72 p-4 px-6 bg-white rounded-xl border border-gray-200 dark:bg-slate-900 dark:border-slate-800'>
           {/* div for active plan => Left side: Plan text */}
-          <div className='text-slate-600'>
+          <div className='text-slate-600 dark:text-slate-300'>
             <p className='text-sm'>Active Plan</p>
             {/* plan name: */}
             <h2 className='text-xl font-semibold'>

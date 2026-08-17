@@ -18,7 +18,7 @@ const CreationItem = ({item}) => { // get item from prop
     // div for displaying the creation detail => Main container div for creation item
     // Clickable: onClick toggle expanded state
     <div onClick={() => setExpanded(!expanded)} className='p-4 max-w-5xl text-sm bg-white border
-    border-gray-200 rounded-lg cursor-pointer'>
+    border-gray-200 rounded-lg cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100'>
     {/* #agr creation div ko click krenge tbhi content dikhega detail m expand ho k aur dubara click krne pr collapse ho jyega (kyuki'!' k use kiya h).*/}
 
       {/*  #Click karne par hi content dikhega (expand) #Dubara click par collapse*/}
@@ -30,7 +30,7 @@ const CreationItem = ({item}) => { // get item from prop
         <div>
           <h2>{item.prompt}</h2>
           {/* for type & date: */}
-          <p className='text-gray-500'>{item.type} - {new Date(item.created_at).toLocaleDateString()}</p>
+          <p className='text-gray-500 dark:text-gray-400'>{item.type} - {new Date(item.created_at).toLocaleDateString()}</p>
         </div>
         {/* button in right side => Right: type button */}
         <button className='bg-[#EFF6FF] border border-[#BFDBFE]  text-[#1E40AF]
@@ -52,7 +52,7 @@ const CreationItem = ({item}) => { // get item from prop
               </div>
             ) : ( // agr item-type image nhi rha tb div m item k contetn dikhayenge (eg: article ,resume k liye)
               // Agar item type image nahi → show markdown content
-              <div className='mt-3 h-full overflow-y-scroll text-sm to-slate-700'>
+              <div className='mt-3 h-full overflow-y-scroll text-sm text-slate-700 dark:text-slate-300'>
                 <div className='reset-tw'>
                   <Markdown>{item.content}</Markdown>
                 </div>

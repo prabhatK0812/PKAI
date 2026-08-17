@@ -67,9 +67,9 @@ const Community = () => {
     );
 
   return (
-    <div className="flex-1 h-full flex flex-col gap-4 p-6">
-      Creations
-      <div className="bg-white h-full w-full rounded-xl overflow-y-scroll">
+    <div className="flex-1 h-full flex flex-col gap-4 p-6 text-slate-900 dark:text-slate-100">
+      <h2 className="text-xl font-semibold">Creations</h2>
+      <div className="bg-white h-full w-full rounded-xl overflow-y-scroll dark:bg-slate-900">
         {creations.map((creation, index) => (
           <div
             key={index}

@@ -62,17 +62,19 @@ export const generateArticle = async (req,res)=> {
     
     // STEP 5: AI API ko call karna (Gemini via OpenAI client wrapper)
     // copy-pasted code : from api docs
+    // Calculate max_tokens: multiply by 2.5 for substantial content generation
+    const maxTokens = Math.ceil(length * 2.5);
     const response = await AI.chat.completions.create({
-        model: "gemini-2.0-flash", // Gemini ka model
+        model: "gemini-3.6-flash", // Gemini ka model
         messages: [
             {
                 role: "user",
-                content: prompt,  // provide prompt from request body =>  User ka diya hua prompt
+                content: prompt,  // provide prompt from request body
             },
         ],
         // other properties :
         temperature: 0.7,     // Randomness level (0.7 => balanced creative)
-        max_tokens: length,   // Response ka max length (user input se)
+        max_tokens: maxTokens,   // Response ka max length (length * 2.5 for proper word count)
 
     });
 
@@ -153,10 +155,10 @@ export const generateBlogTitle = async (req,res)=> {
 
     // STEP 5: Gemini AI se blog title generate karne ka request bhejna
     const response = await AI.chat.completions.create({
-        model: "gemini-2.0-flash",
+        model: "gemini-3.6-flash",
         messages: [{role: "user", content: prompt, } ],
-        temperature: 0.7, // zyada creativity ke liye thoda high -> 0.8
-        max_tokens: 100,  // 200
+        temperature: 0.8, // zyada creativity ke liye
+        max_tokens: 1500,  // Plenty of space for multiple quality titles
 
     });
 
@@ -246,9 +248,9 @@ export const generateImage = async (req, res) => {
 
   } catch (error) {
     // STEP 7: Error handling
-    console.error("❌ ERROR:", error.message);
+    console.log("❌ ERROR:", error.messages);
     if (error.response) {
-      console.error("❌ ERROR DETAILS:", error.response.data);
+      console.log("❌ ERROR DETAILS:", error.response.data);
     }
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -402,10 +404,10 @@ export const resumeReview = async (req,res)=> {
     // STEP 7: Gemini AI API call karna
     // sending prompt in google gemini ai :
     const response = await AI.chat.completions.create({
-        model: "gemini-2.0-flash",
+        model: "gemini-3.6-flash",
         messages: [{ role: "user", content: prompt,} ],
         temperature: 0.7,
-        max_tokens: 1000,
+        max_tokens: 2500,  // Increased for comprehensive resume feedback
     });
 
     // STEP 8: Response extract karna

@@ -148,7 +148,7 @@ const Sidebar = ({ sidebar, setSidebar }) => { // geting data from prompts (in l
     //  sidebar div : Sidebar div start
     <div className={`w-60 bg-white border-r border-gray-200 flex
     flex-col justify-between items-center max-sm:absolute top-14
-    bottom-0 ${sidebar ? 'translate-x-0' :'max-sm:-translate-x-full'} transition-all duration-300 ease-in-out`}> 
+    bottom-0 ${sidebar ? 'translate-x-0' :'max-sm:-translate-x-full'} transition-all duration-300 ease-in-out dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100`}> 
        
       {/* User Profile (div) : */}  {/* Top user profile section */}
       <div className='my-7 w-full'>
@@ -203,7 +203,7 @@ const Sidebar = ({ sidebar, setSidebar }) => { // geting data from prompts (in l
         {/* Logout icon */}
         <LogOut
           onClick={signOut} // logout function
-          className='w-4.5 text-gray-400 hover:text-gray-700 transition cursor-pointer'
+          className='w-4.5 text-gray-400 hover:text-gray-700 transition cursor-pointer dark:hover:text-slate-200'
         />
       </div>
     </div>

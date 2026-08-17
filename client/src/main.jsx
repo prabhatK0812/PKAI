@@ -6,6 +6,7 @@ import App from './App.jsx'
 import {BrowserRouter} from 'react-router-dom'
 // # for clerk :
 import { ClerkProvider } from '@clerk/clerk-react'
+import { ThemeProvider } from './context/ThemeContext.jsx'
 
 // # for clerk :
 // Import your Publishable Key
@@ -19,8 +20,10 @@ if (!PUBLISHABLE_KEY) {
 createRoot(document.getElementById('root')).render(
   // # for clerk :
   <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl = '/'>
+    <ThemeProvider>
       <BrowserRouter>
-           <App />
-      </BrowserRouter>,
+        <App />
+      </BrowserRouter>
+    </ThemeProvider>
   </ClerkProvider>
 )

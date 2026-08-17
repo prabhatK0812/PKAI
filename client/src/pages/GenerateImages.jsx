@@ -71,9 +71,9 @@ const GenerateImages = () => {
 
   return (
     
-    <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700'>
+    <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700 dark:text-slate-300'>
           {/* Left column (Form) */}
-          <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200'>
+          <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200 dark:bg-slate-900 dark:border-slate-800'>
             {/* Header */}
             <div className='flex items-center gap-3'>
               <Sparkles className='w-6 text-[#00AD25]'/>
@@ -84,7 +84,7 @@ const GenerateImages = () => {
     
             
             <textarea onChange={(e)=>setInput(e.target.value)} value={input} rows={4} className='w-full p-2 px-3 mt-2 outline-none text-sm
-            rounded-md border border-gray-300' placeholder='Describe what you want to see in the image...' required />
+            rounded-md border border-gray-300 bg-transparent text-slate-900 dark:text-slate-100 dark:border-slate-700' placeholder='Describe what you want to see in the image...' required />
             
             {/* Style selection */}
             <p className='mt-4 text-sm font-medium'>Style</p>
@@ -97,8 +97,8 @@ const GenerateImages = () => {
               // imageStyle array ka har ek element (item) loop karke render hoga yaha `map` function use hua hai React me dynamic list banane ke liye                
                 <span onClick={()=>setSelectedStyle(item)} 
                 // jab bhi user kisi style par click karega to setSelectedStyle() function call hoga aur clicked style ko state me save karega           
-                className={`text-xs px-4 py-1 border rounded-full cursor-pointer ${selectedStyle === item ? 'bg-green-50 text-green-700'  // agar yeh style selected hai to green background aur text
-                : 'text-gray-500 border-gray-300'}`} // warna normal grey border aur text
+                className={`text-xs px-4 py-1 border rounded-full cursor-pointer ${selectedStyle === item ? 'bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300'  // agar yeh style selected hai to green background aur text
+                : 'text-gray-500 border-gray-300 dark:text-gray-400 dark:border-slate-700'}`} // warna normal grey border aur text
                 
                 key={item}> {/* key={item} => React ko har element uniquely identify karne ke liye unique key dena padta hai */}
                 {item} {/* style ka naam print hoga jaise 'Realistic', 'Anime style', etc. */}
@@ -147,7 +147,7 @@ const GenerateImages = () => {
           
            {/* Right column (Generated image display) */}
           <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border
-          border-gray-200 min-h-96'>
+          border-gray-200 min-h-96 dark:bg-slate-900 dark:border-slate-800'>
             {/* Header */}
             <div className='flex items-center gap-3'>
               <Image className='w-5 h-5 text-[#00AD25]'/>
@@ -159,7 +159,7 @@ const GenerateImages = () => {
               !content ? (
 
                  <div className='flex-1 flex justify-center items-center'>
-                   <div className='text-sm flex flex-col items-center gap-5 text-gray-400'>
+                   <div className='text-sm flex flex-col items-center gap-5 text-gray-400 dark:text-gray-500'>
                      <Image className='w-9 h-9'/>
                      <p>Enter a topic and click "Generate image" to get started</p>
                    </div>
