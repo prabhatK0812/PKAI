@@ -9,7 +9,7 @@
 [![React](https://img.shields.io/badge/React-19.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-7.1-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-26.x-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.1-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![PostgreSQL](https://img.shields.io/badge/Neon_PostgreSQL-pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech/)
 [![Gemini AI](https://img.shields.io/badge/Google_Gemini-AI_%2B_Embeddings-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
@@ -209,7 +209,7 @@ erDiagram
 | :--- | :--- |
 | **Frontend** | React `19.1`, Vite `7.1`, Tailwind CSS `4.1`, React Router `7.7`, Axios, Lucide React, React Markdown, React Hot Toast |
 | **Authentication & Billing** | Clerk (`@clerk/clerk-react`, `@clerk/express`) — JWT session verification, `<Protect>` components, plan gating, `privateMetadata` quota tracking |
-| **Backend** | Node.js (`20.x`), Express `5.1`, Multer `2.0` (multipart uploads), CORS, dotenv |
+| **Backend** | Node.js (`26.x`), Express `5.1`, Multer `2.0` (multipart uploads), CORS, dotenv |
 | **AI & RAG** | Google Gemini API (`gemini-3-flash-preview`, `gemini-3.6-flash`, `gemini-flash-latest`, `gemini-embedding-2`), LangChain `@langchain/textsplitters`, `pdf-parse`, OpenAI SDK (Gemini OpenAI-compat endpoint) |
 | **Media & Image AI** | ClipDrop Text-to-Image API, Cloudinary (`v2` SDK — hosting, `background_removal`, `gen_remove`) |
 | **Database** | Neon Serverless PostgreSQL (`@neondatabase/serverless`) + `pgvector` extension |
@@ -287,7 +287,7 @@ PKAI/
 ## ⚡ Local Setup & Installation
 
 ### Prerequisites
-- **Node.js `20.x`** or higher
+- **Node.js `20.19+` / `26.x`** (configured as `"26.x"` for Vercel deployment)
 - **Neon PostgreSQL** database (with `pgvector` support)
 - API keys for **Clerk**, **Google Gemini**, **ClipDrop**, and **Cloudinary**
 
