@@ -1,6 +1,4 @@
-
 import OpenAI from "openai"; // copy pasted form JS code
-
 
 import sql from "../configs/db.js";
 import { clerkClient } from "@clerk/express";
@@ -8,13 +6,14 @@ import axios from 'axios'
 // import {v2 as cloudinary} from "cloudinary";  // bhai chat gpt bola
 import fs from 'fs'
 
-
 // chat gpt bola bhai :
 import FormData from 'form-data';
 import cloudinary from "../configs/cloudinary.js";  // chat gpt bola
 
 // importing pdf from pdf-parse package :
 import pdf from 'pdf-parse/lib/pdf-parse.js'
+
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
 // import FormData from 'form-data'; // make sure this is installed
  
@@ -34,7 +33,7 @@ export const generateArticle = async (req,res)=> {
   try {  
     
     // in this try statement :
-    
+
     // STEP 1: Clerk authentication se userId nikal lo
     // first we will get data from the user :
     const {userId} = req.auth(); // auth will be added using clerk middleware
@@ -368,6 +367,34 @@ export const removeImageObject = async (req,res)=> {
 
 // 6th API :
 
+
+
+// Helper function to retry API calls on 503 or 429 errors with model fallback
+const FALLBACK_MODELS = ['gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-flash-latest'];
+
+const fetchWithRetry = async (url, data, config, retries = 3) => {
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await axios.post(url, data, config);
+    } catch (err) {
+      const status = err.response?.status;
+      if ((status === 503 || status === 429) && i < retries - 1) {
+        // Try next fallback model if the URL contains generateContent
+        if (url.includes(':generateContent') && i + 1 < FALLBACK_MODELS.length) {
+          const nextModel = FALLBACK_MODELS[i + 1];
+          url = url.replace(/models\/[^:]+:/, `models/${nextModel}:`);
+          console.log(`API returned ${status}, switching to ${nextModel} and retrying in 2s...`);
+        } else {
+          console.log(`API returned ${status}, retrying in 2s... (attempt ${i+2}/${retries})`);
+        }
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      } else {
+        throw err;
+      }
+    }
+  }
+};
+
 // 6th controller fun :  Resume Review using AI
 export const resumeReview = async (req,res)=> {
   try {
@@ -396,40 +423,176 @@ export const resumeReview = async (req,res)=> {
     // parsing resume to extract it's text :
     const pdfData = await pdf(dataBuffer)
     
+    // --- RAG PIPELINE: CHUNKING & EMBEDDINGS ---
+    // Chunk the text
+    const splitter = new RecursiveCharacterTextSplitter({
+      chunkSize: 1000,
+      chunkOverlap: 200,
+    });
+    
+    const chunks = await splitter.createDocuments([pdfData.text]);
+    
+    // Remove previous chunks for this user to keep it simple (or we can use session IDs in future)
+    await sql`DELETE FROM resume_chunks WHERE user_id = ${userId}`;
+    
+    // Prepare batch requests
+    const batchRequests = chunks.map(chunk => ({
+      model: "models/gemini-embedding-2",
+      content: { parts: [{ text: chunk.pageContent }] }
+    }));
+    
+    // Generate embeddings in ONE batch request to avoid API Rate Limits (503 errors)
+    const embeddingResponse = await fetchWithRetry(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:batchEmbedContents?key=${process.env.GEMINI_API_KEY}`,
+      { requests: batchRequests },
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+    
+    const embeddingsList = embeddingResponse.data.embeddings;
+    
+    // Insert all chunks and embeddings into DB
+    for (let i = 0; i < chunks.length; i++) {
+      const chunkText = chunks[i].pageContent;
+      const embeddingVector = embeddingsList[i].values;
+      
+      await sql`
+        INSERT INTO resume_chunks (user_id, content, embedding)
+        VALUES (${userId}, ${chunkText}, ${JSON.stringify(embeddingVector)})
+      `;
+    }
+    
     // STEP 6: AI prompt banana
     // generating prompt :
     const  prompt = `Review the following resume and provide constructive feedback on its strengths, weaknesses, and areas for improvement.
     Resume Content:\n\n${pdfData.text}`  // providing resume content
 
     // STEP 7: Gemini AI API call karna
-    // sending prompt in google gemini ai :
-    const response = await AI.chat.completions.create({
-        model: "gemini-3.6-flash",
-        messages: [{ role: "user", content: prompt,} ],
-        temperature: 0.7,
-        max_tokens: 2500,  // Increased for comprehensive resume feedback
-    });
+    // Generate response using direct API call to avoid wrapper bugs (timeout/503)
+    const geminiResponse = await fetchWithRetry(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 2500,
+        }
+      },
+      { headers: { 'Content-Type': 'application/json' } }
+    );
 
     // STEP 8: Response extract karna
     // getting response :
-    const content = response.choices[0].message.content    
+    const content = geminiResponse.data.candidates[0].content.parts[0].text;
 
 
     // STEP 9: Database me store karna
     await sql`INSERT INTO creations (user_id, prompt, content, type)
     VALUES (${userId}, 'Review the uploaded resume', ${content}, 'resume-review')`;
 
-    res.json({success: true, content})
+    res.json({success: true, content, message: "Resume processed and indexed for RAG chat."})
 
 
    // STEP 10: Response bhejna
   } catch (error) {
-    console.log(error.message)
-    res.json({success: false, message:error.message})
+    console.log(error.message);
 
+    if (error.message && error.message.includes("429")) {
+      return res.json({success: false, message: "Google AI API daily or per-minute limit reached. Please wait and try again."});
+    }
+    if (error.message && error.message.includes("503")) {
+      return res.json({success: false, message: "Google AI servers are overloaded. Please try again."});
+    }
+
+    res.json({success: false, message:error.message})
   }
 
 }
+
+// 7th controller fun: RAG Chat with Resume
+export const chatWithResume = async (req,res) => {
+  try {
+    const {userId} = req.auth();
+    const {prompt} = req.body;
+    const plan = req.plan;
+
+    if(plan !== 'premium') {
+      return res.json({success: false, message: "This feature is only available for premium subscriptions."}) 
+    }
+
+    if (!prompt) {
+      return res.status(400).json({success: false, message: "Prompt is required."});
+    }
+
+    // 1. Embed the user query via direct REST call
+    const embeddingResponse = await fetchWithRetry(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent?key=${process.env.GEMINI_API_KEY}`,
+      {
+        model: "models/gemini-embedding-2",
+        content: {
+          parts: [{ text: prompt }]
+        }
+      },
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+    const queryVector = embeddingResponse.data.embedding.values;
+
+    // 2. Perform Vector Search (Cosine Similarity)
+    // Using pgvector <=> operator to find closest vectors
+    const relevantChunks = await sql`
+      SELECT content, 1 - (embedding <=> ${JSON.stringify(queryVector)}) AS similarity
+      FROM resume_chunks
+      WHERE user_id = ${userId}
+      ORDER BY embedding <=> ${JSON.stringify(queryVector)}
+      LIMIT 3
+    `;
+
+    if (!relevantChunks || relevantChunks.length === 0) {
+       return res.json({success: false, message: "No resume context found. Please upload a resume first."});
+    }
+
+    // 3. Construct prompt with relevant context
+    const contextText = relevantChunks.map(c => c.content).join("\n\n---\n\n");
+    const augmentedPrompt = `Answer the question based only on the following resume context. Do not hallucinate information outside the context.
+    
+    Context:
+    ${contextText}
+    
+    Question: ${prompt}
+    `;
+
+    // 4. Generate Response
+    // Generate response using direct API call - 5 retries for back-to-back messages
+    const geminiResponse = await fetchWithRetry(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      {
+        contents: [{ role: "user", parts: [{ text: augmentedPrompt }] }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 1000,
+        }
+      },
+      { headers: { 'Content-Type': 'application/json' } },
+      5
+    );
+
+    const content = geminiResponse.data.candidates[0].content.parts[0].text;
+
+    res.json({success: true, content, contextUsed: relevantChunks});
+
+  } catch(error) {
+    console.log(error.message);
+
+    if (error.message && error.message.includes("429")) {
+      return res.json({success: false, message: "Google AI API daily or per-minute limit reached. Please wait and try again."});
+    }
+    if (error.message && error.message.includes("503")) {
+      return res.json({success: false, message: "Google AI servers are overloaded. Please try again."});
+    }
+
+    res.json({success: false, message: error.message});
+  }
+}
+
 
 
 // NOTE : for all fun we are getting some data from body(front-end) therfore for all we will use post-method

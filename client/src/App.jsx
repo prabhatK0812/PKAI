@@ -23,7 +23,7 @@ const App = () => {
   // for token :
   // const {getToken} = useAuth()
   // useEffect(()=>{
-  //   getToken().then((token) =>console.log(token));    // gettoken fun will be executed wheneever the component is loaded
+  //   getToken().then((token) =>console.log(token));    // gettoken fun will be executed whenever the component is loaded
   // },[])
 
 

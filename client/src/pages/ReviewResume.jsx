@@ -1,5 +1,5 @@
-import { FileText, Sparkles } from 'lucide-react';
-import React, { useState } from 'react'
+import { FileText, Sparkles, Send } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react'
 
 import axios from 'axios'
 import { useAuth } from '@clerk/clerk-react';
@@ -16,6 +16,18 @@ const ReviewResume = () => {
   // after backend:
   const [loading, setLoading] = useState(false)
   const [content, setContent] = useState('')
+
+  // chat state
+  const [chatInput, setChatInput] = useState('')
+  const [chatHistory, setChatHistory] = useState([])
+  const [isChatLoading, setIsChatLoading] = useState(false)
+  const [resumeUploaded, setResumeUploaded] = useState(false)
+
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatHistory, isChatLoading]);
 
   const {getToken} = useAuth()  
 
@@ -34,6 +46,8 @@ const ReviewResume = () => {
 
       if(data.success){
         setContent(data.content)
+        setResumeUploaded(true) // Enable chat
+        setChatHistory([]) // Reset chat
       } else{
         toast.error(data.message)
       }       
@@ -44,8 +58,36 @@ const ReviewResume = () => {
 
     setLoading(false)
 
-
   } 
+
+  const handleChat = async(e) => {
+    e.preventDefault();
+    if(!chatInput.trim()) return;
+
+    const userMessage = chatInput;
+    setChatInput('');
+    setChatHistory(prev => [...prev, {role: 'user', content: userMessage}]);
+    setIsChatLoading(true);
+
+    try {
+      const {data} = await axios.post('/api/ai/chat-with-resume', 
+        { prompt: userMessage },
+        {headers:{Authorization: `Bearer ${await getToken()}`}}
+      );
+
+      if(data.success) {
+        setChatHistory(prev => [...prev, {role: 'ai', content: data.content}]);
+      } else {
+        toast.error(data.message);
+        setChatHistory(prev => [...prev, {role: 'ai', content: 'Error: ' + data.message}]);
+      }
+    } catch (error) {
+      toast.error(error.message);
+      setChatHistory(prev => [...prev, {role: 'ai', content: 'Error: ' + error.message}]);
+    }
+    
+    setIsChatLoading(false);
+  }
 
   return (
     // copy paste :
@@ -124,6 +166,60 @@ const ReviewResume = () => {
     
           </div>
           
+          {/* Chat Section (Full Width below) */}
+          {resumeUploaded && (
+            <div className='w-full mt-4 p-4 bg-white rounded-lg flex flex-col border border-gray-200 dark:bg-slate-900 dark:border-slate-800'>
+              <div className='flex items-center gap-3 mb-4'>
+                <Sparkles className='w-5 h-5 text-[#00DA83]'/>
+                <h1 className='text-xl font-semibold'>Chat with Resume</h1>
+              </div>
+
+              {/* Chat History */}
+              <div className='flex-1 min-h-[300px] max-h-[500px] overflow-y-auto mb-4 pr-2 space-y-4 scrollbar-thin scrollbar-thumb-blue-400 scrollbar-track-gray-100 dark:scrollbar-track-slate-800'>
+                {chatHistory.length === 0 ? (
+                   <p className="text-gray-400 dark:text-gray-500 text-sm italic text-center mt-10">Ask any question about the resume!</p>
+                ) : (
+                  chatHistory.map((msg, idx) => (
+                    <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                       <div className={`p-3 rounded-lg max-w-[80%] text-sm ${msg.role === 'user' ? 'bg-[#00DA83] text-white' : 'bg-gray-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+                         <div className="reset-tw">
+                           <Markdown>{msg.content}</Markdown>
+                         </div>
+                       </div>
+                    </div>
+                  ))
+                )}
+                {isChatLoading && (
+                  <div className="flex justify-start">
+                    <div className="p-3 rounded-lg bg-gray-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex space-x-1">
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                    </div>
+                  </div>
+                )}
+                <div ref={chatEndRef} />
+              </div>
+
+              {/* Chat Input */}
+              <form onSubmit={handleChat} className='flex gap-2 items-center'>
+                <input 
+                  type="text" 
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Ask a question..."
+                  className='flex-1 p-3 rounded-lg border border-gray-300 dark:border-slate-700 bg-transparent text-sm outline-none dark:text-white'
+                />
+                <button 
+                  disabled={isChatLoading || !chatInput.trim()}
+                  type="submit"
+                  className='p-3 bg-gradient-to-r from-[#00DA83] to-[#009BB3] text-white rounded-lg disabled:opacity-50'
+                >
+                  <Send className='w-5 h-5' />
+                </button>
+              </form>
+            </div>
+          )}
           
         </div>
 
